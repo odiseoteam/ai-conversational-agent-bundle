@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format is based on
   register. `SkillCapability` takes the registry as a closure to know the tools.
 - `TurnRunner::prepare()` runs the host's `TurnHookInterface` ahead of the turn; `run()` then
   skips it for that session. The chat endpoint calls it before the streamed response starts.
+- `skills_dirs`: more skill directories, read after `skills_dir`. A skill named like one of an
+  earlier directory replaces it, so a package layered on another can ship its own version of a
+  flow (`SkillRegistry::fromDirectories()`).
 
 ### Fixed
 
