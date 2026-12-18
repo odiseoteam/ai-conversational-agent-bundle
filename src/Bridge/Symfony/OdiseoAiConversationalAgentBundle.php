@@ -223,6 +223,10 @@ final class OdiseoAiConversationalAgentBundle extends AbstractBundle
                     ->end()
                 ->end()
                 ->scalarNode('skills_dir')->defaultNull()->end()
+                ->arrayNode('skills_dirs')
+                    ->info('More skill directories, read after skills_dir: a skill named like an earlier one replaces it.')
+                    ->scalarPrototype()->end()
+                ->end()
                 ->scalarNode('evals_dir')->defaultNull()->end()
                 ->scalarNode('knowledge_dir')->defaultNull()
                     ->info('Markdown documents for the knowledge base; null leaves the file source out.')
@@ -279,6 +283,7 @@ final class OdiseoAiConversationalAgentBundle extends AbstractBundle
      *     sessions: array{retention_days: int, timezone: ?string},
      *     orm: array{enabled: bool, classes: array<string, ?string>},
      *     skills_dir: ?string,
+     *     skills_dirs: list<string>,
      *     evals_dir: ?string,
      *     knowledge_dir: ?string,
      *     guides_notice: string,
@@ -317,6 +322,8 @@ final class OdiseoAiConversationalAgentBundle extends AbstractBundle
         $builder->setParameter(self::ID.'timezone', $config['sessions']['timezone']);
         $builder->setParameter(self::ID.'evals_dir', $config['evals_dir']);
         $builder->setParameter(self::ID.'skills_dir', $config['skills_dir']);
+        $skillsDirs = array_values(array_unique(array_filter([$config['skills_dir'], ...$config['skills_dirs']], static fn (?string $dir): bool => null !== $dir && '' !== $dir)));
+        $builder->setParameter(self::ID.'skills_dirs', $skillsDirs);
         $builder->setParameter(self::ID.'knowledge_dir', $config['knowledge_dir']);
         $builder->setParameter(self::ID.'guides_notice', $config['guides_notice']);
 
@@ -337,10 +344,10 @@ final class OdiseoAiConversationalAgentBundle extends AbstractBundle
         } else {
             $container->services()->remove(self::ID.'store.version.orm');
         }
-        if (null !== $config['skills_dir']) {
+        if ([] !== $skillsDirs) {
             $container->services()->get(self::ID.'skill.registry')
-                ->factory([SkillRegistry::class, 'fromDirectory'])
-                ->args([param(self::ID.'skills_dir')]);
+                ->factory([SkillRegistry::class, 'fromDirectories'])
+                ->args([param(self::ID.'skills_dirs')]);
         }
     }
 

@@ -68,6 +68,24 @@ final class SkillRegistry
         return new self($skills);
     }
 
+    /**
+     * The skills of several roots, in order: a skill named like one of an earlier root replaces
+     * it, so a package layered on another can ship its own version of a flow.
+     *
+     * @param list<string> $roots
+     */
+    public static function fromDirectories(array $roots): self
+    {
+        $byName = [];
+        foreach ($roots as $root) {
+            foreach (self::fromDirectory($root)->skills as $skill) {
+                $byName[$skill->name] = $skill;
+            }
+        }
+
+        return new self(array_values($byName));
+    }
+
     public static function loadDirectory(string $dir): Skill
     {
         $path = $dir.'/SKILL.md';
