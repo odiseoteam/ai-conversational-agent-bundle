@@ -6,22 +6,46 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-18
+
 ### Added
 
-- `requires` in a skill's frontmatter: the tools its flow leans on. Without one of them the skill
-  is neither in the index nor loadable, so a flow can ship with a tool a deployment may not
-  register. `SkillCapability` takes the registry as a closure to know the tools.
-- `TurnRunner::prepare()` runs the host's `TurnHookInterface` ahead of the turn; `run()` then
-  skips it for that session. The chat endpoint calls it before the streamed response starts.
 - `skills_dirs`: more skill directories, read after `skills_dir`. A skill named like one of an
   earlier directory replaces it, so a package layered on another can ship its own version of a
   flow (`SkillRegistry::fromDirectories()`).
+
+## [0.5.2] - 2026-11-23
+
+### Added
+
+- `TurnRunner::prepare()` runs the host's `TurnHookInterface` ahead of the turn; `run()` then
+  skips it for that session. The chat endpoint calls it before the streamed response starts.
 
 ### Fixed
 
 - The host's hook ran inside the streamed response, after the PHP session had been written, so
   what it stored there was lost: a cart a store created for the turn did not stay with the
   visitor, and the next turn started another one.
+
+## [0.5.1] - 2026-11-23
+
+### Fixed
+
+- A message holding a number shaped like an id made `Provenance::find()` throw a `TypeError`:
+  `seenIds()` returned the numeric ids as ints. They are strings again, and trimming at the
+  provenance cap no longer renumbers them.
+- Two saves of the same conversation version could both go through on Doctrine ORM 3.8, which
+  skips the UPDATE when no column changes at the database's precision (a save that only adds
+  messages within a second). The ORM store bumps the version with its own conditional UPDATE and
+  takes no row updated as a conflict.
+
+## [0.5.0] - 2026-11-06
+
+### Added
+
+- `requires` in a skill's frontmatter: the tools its flow leans on. Without one of them the skill
+  is neither in the index nor loadable, so a flow can ship with a tool a deployment may not
+  register. `SkillCapability` takes the registry as a closure to know the tools.
 
 ## [0.4.0] - 2026-10-29
 
