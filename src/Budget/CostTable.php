@@ -18,8 +18,8 @@ final class CostTable
     private array $prices;
 
     /**
-     * @param array<string, ModelPrice|array{input: float|int, output: float|int, cache_write: float|int, cache_read: float|int}> $prices
-     * @param list<string>                                                                                                        $models the configured ones, each of which must be priced
+     * @param array<string, ModelPrice|array{input: float|int, output: float|int, cache_write: float|int, cache_read: float|int, long_prompt?: array{above: int, input: float|int, output: float|int, cache_write: float|int, cache_read: float|int}}> $prices
+     * @param list<string>                                                                                                                                                                                                                             $models the configured ones, each of which must be priced
      */
     public function __construct(array $prices = [], array $models = [])
     {
@@ -50,14 +50,13 @@ final class CostTable
             'claude-sonnet-5-5' => $claude(2.0, 10.0),
             'claude-sonnet-5' => $claude(2.0, 10.0),
             'claude-sonnet-4-6' => $claude(3.0, 15.0),
-            'claude-haiku-5-5' => $claude(0.1, 0.5),
+            'claude-haiku-5-5' => new ModelPrice(0.1, 0.5, 0.125, 0.01, $claude(0.5, 2.5), 100_000),
             'claude-haiku-4-5' => $claude(1.0, 5.0),
             'claude-haiku-4-5-20251001' => $claude(1.0, 5.0),
-            // OpenAI's standard tier under 272K tokens of context: no cache-write surcharge, and
-            // its adapter reports no writes.
-            'gpt-5.6-luna' => new ModelPrice(0.2, 1.2, 0.2, 0.02),
-            'gpt-5.5' => new ModelPrice(5.0, 30.0, 5.0, 0.5),
-            'gpt-5.4' => new ModelPrice(2.5, 15.0, 2.5, 0.25),
+            // OpenAI's standard tier: no cache-write surcharge, and its adapter reports no writes.
+            'gpt-5.6-luna' => new ModelPrice(0.2, 1.2, 0.2, 0.02, new ModelPrice(0.4, 1.8, 0.4, 0.04), 272_000),
+            'gpt-5.5' => new ModelPrice(5.0, 30.0, 5.0, 0.5, new ModelPrice(10.0, 45.0, 10.0, 1.0), 272_000),
+            'gpt-5.4' => new ModelPrice(2.5, 15.0, 2.5, 0.25, new ModelPrice(5.0, 22.5, 5.0, 0.5), 272_000),
             'gpt-5.4-mini' => new ModelPrice(0.75, 4.5, 0.75, 0.075),
             'gpt-5-mini' => new ModelPrice(0.25, 2.0, 0.25, 0.025),
         ];
@@ -74,6 +73,7 @@ final class CostTable
         if (null === $price) {
             return 0.0;
         }
+        $price = $price->forPrompt($usage->promptTokens());
 
         return ($usage->inputTokens * $price->inputPerMillion
             + $usage->outputTokens * $price->outputPerMillion

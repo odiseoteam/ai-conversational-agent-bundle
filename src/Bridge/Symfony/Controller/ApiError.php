@@ -17,6 +17,7 @@ final class ApiError
         'too_many_sessions' => 'Too many sessions from this connection. Please try later.',
         'too_many_messages' => 'Too many messages in a short time. Please try again shortly.',
         'empty_message' => 'The message is empty.',
+        'message_too_long' => 'The message is too long.',
         'not_configured' => 'The assistant is not configured in this environment.',
         'turn_failed' => 'Something went wrong on our side. Please try again in a moment.',
     ];

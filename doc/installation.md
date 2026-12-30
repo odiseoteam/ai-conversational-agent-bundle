@@ -47,6 +47,9 @@ odiseo_ai_conversational_agent:
     prefix: /agent
 ```
 
+The chat route refuses a message over `limits.max_message_chars` characters (4000) with a 413 and
+the code `message_too_long`, before any model call.
+
 ## 4. Map the storage
 
 Sessions, transcripts, memory facts and the spend ledger persist through Doctrine ORM, on any

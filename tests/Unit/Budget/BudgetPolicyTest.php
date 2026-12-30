@@ -24,7 +24,7 @@ final class BudgetPolicyTest extends TestCase
 
         $this->policy(new AgentConfig(), $ledger, 'OUTLET')->charge('s1', 'claude-haiku-5-5', new Usage(1_000_000, 0), $at);
 
-        self::assertEqualsWithDelta(0.1, $ledger->scopeSpend('OUTLET', $at), 1e-9);
+        self::assertEqualsWithDelta(0.5, $ledger->scopeSpend('OUTLET', $at), 1e-9);
     }
 
     public function testAScopeStopsAtItsOwnDayCap(): void

@@ -358,6 +358,7 @@ return static function (ContainerConfigurator $container): void {
             service('limiter.odiseo_agent_chat_turn'),
             service('limiter.odiseo_agent_chat_turn_per_session'),
             service($id.'event_listener.memory_extraction'),
+            param($id.'limits.max_message_chars'),
         ])
         ->tag('monolog.logger', $logChannel)
         ->tag('controller.service_arguments');
