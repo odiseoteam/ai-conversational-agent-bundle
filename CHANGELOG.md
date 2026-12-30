@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-30
+
 ### Added
 
 - `limits.max_message_chars` (4000): the chat endpoint answers a longer message with a 413 and the
