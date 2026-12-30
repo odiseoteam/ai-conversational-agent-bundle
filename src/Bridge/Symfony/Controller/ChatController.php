@@ -30,6 +30,7 @@ final class ChatController
         private readonly RateLimiterFactoryInterface $perIp,
         private readonly RateLimiterFactoryInterface $perSession,
         private readonly MemoryExtractionListener $memory,
+        private readonly int $maxMessageChars = 4000,
     ) {
     }
 
@@ -45,6 +46,9 @@ final class ChatController
         $message = trim(Scalar::string($body['message'] ?? null));
         if ('' === $message) {
             return ApiError::json('empty_message', 400);
+        }
+        if (mb_strlen($message) > $this->maxMessageChars) {
+            return ApiError::json('message_too_long', 413);
         }
 
         $retry = true === ($body['retry'] ?? false);

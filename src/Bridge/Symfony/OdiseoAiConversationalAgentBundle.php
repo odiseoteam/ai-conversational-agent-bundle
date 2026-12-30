@@ -141,6 +141,16 @@ final class OdiseoAiConversationalAgentBundle extends AbstractBundle
                         ->floatNode('output')->isRequired()->end()
                         ->floatNode('cache_write')->isRequired()->end()
                         ->floatNode('cache_read')->isRequired()->end()
+                        ->arrayNode('long_prompt')
+                            ->info('The price of the whole call when its prompt, cached tokens included, is over `above` tokens; without it the price is the same at any size.')
+                            ->children()
+                                ->integerNode('above')->isRequired()->end()
+                                ->floatNode('input')->isRequired()->end()
+                                ->floatNode('output')->isRequired()->end()
+                                ->floatNode('cache_write')->isRequired()->end()
+                                ->floatNode('cache_read')->isRequired()->end()
+                            ->end()
+                        ->end()
                     ->end()->end()
                 ->end()
                 ->arrayNode('capabilities')
@@ -159,6 +169,7 @@ final class OdiseoAiConversationalAgentBundle extends AbstractBundle
                     ->floatNode('monthly_usd')->defaultNull()->info('The deployment\'s cap for the calendar month; null turns it off. Needs conversations.retention_days of a month or more, since pruning drops spend.')->end()
                 ->end()->end()
                 ->arrayNode('limits')->addDefaultsIfNotSet()->children()
+                    ->integerNode('max_message_chars')->defaultValue(4000)->info('The longest message the chat route takes, in characters; a longer one is answered with a 413.')->end()
                     ->integerNode('max_fenced_chars')->defaultValue(12000)->end()
                     ->integerNode('max_results_per_call')->defaultValue(8)->end()
                     ->integerNode('max_components_per_turn')->defaultValue(3)->end()
@@ -271,7 +282,7 @@ final class OdiseoAiConversationalAgentBundle extends AbstractBundle
      * @param array{
      *     identity: array<string, string>,
      *     models: array{turn: array{platform: string, model: string, thinking_effort: string}, memory: array{platform: string, model: string}, judge: array{platform: string, model: string}},
-     *     prices: array<string, array{input: float, output: float, cache_write: float, cache_read: float}>,
+     *     prices: array<string, array{input: float, output: float, cache_write: float, cache_read: float, long_prompt?: array{above: int, input: float, output: float, cache_write: float, cache_read: float}}>,
      *     capabilities: array<string, array<string, bool>>,
      *     budgets: array<string, int|float|null>,
      *     limits: array<string, int>,

@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- `limits.max_message_chars` (4000): the chat endpoint answers a longer message with a 413 and the
+  code `message_too_long`, before any model call.
+- `long_prompt` under a model's `prices`: what the whole call costs when its prompt, cached tokens
+  included, is over `above` tokens. `ModelPrice` takes it as `$longPrompt` and `$longPromptAbove`.
+
+### Fixed
+
+- Long prompts were charged at the short-prompt price, so the spend caps let through up to five
+  times their amount. Claude Haiku 5.5 now changes price over 100,000 tokens, and GPT-5.6 Luna,
+  GPT-5.5 and GPT-5.4 over 272,000. A price set under `prices` stays the same at any size until it
+  states its own `long_prompt`.
+
 ## [0.5.3] - 2026-12-18
 
 ### Added

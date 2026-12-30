@@ -45,6 +45,22 @@ odiseo_ai_conversational_agent:
         claude-sonnet-6: { forced_tool_choice: false }
 ```
 
+A model that charges more for a long prompt also takes a `long_prompt` price. It applies to the
+whole call when the prompt, cached tokens included, is over `above` tokens. Claude Haiku 5.5,
+GPT-5.6 Luna, GPT-5.5 and GPT-5.4 carry theirs; a price set under `prices` replaces the bundle's
+whole, so without `long_prompt` it is the same at any size:
+
+```yaml
+odiseo_ai_conversational_agent:
+    prices:
+        claude-haiku-6:
+            input: 0.1
+            output: 0.5
+            cache_write: 0.125
+            cache_read: 0.01
+            long_prompt: { above: 100000, input: 0.5, output: 2.5, cache_write: 0.625, cache_read: 0.05 }
+```
+
 Some models return a longer note written before a tool call hidden inside a thinking block
 (`text_before_tool_calls: false`; Claude Sonnet 5.5, Opus 5.5 and Fable 5 by default). Since a
 turn without a card ends with the chips, those models write the reply in the chips tool's
